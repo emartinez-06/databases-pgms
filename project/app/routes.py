@@ -3,6 +3,13 @@ from flask import render_template, flash, redirect, url_for
 from sqlalchemy import text
 from .forms import LoginForm
 from werkzeug.security import generate_password_hash
+from .forms import RegistrationForm
+
+
+@app.route("/register", methods=["GET", "POST"])
+def register():
+    form = RegistrationForm()
+    return render_template("register.html", title="Register", form=form)
 
 
 @app.route("/")
