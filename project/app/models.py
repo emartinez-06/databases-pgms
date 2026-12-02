@@ -34,6 +34,14 @@ class Franchise(db.Model):
     franchName: so.Mapped[str] = so.mapped_column()
 
 
+class FranchiseSelection(db.Model):
+    __tablename__ = "franchise_selections"
+
+    id: so.Mapped[int] = so.mapped_column(primary_key=True)
+    user_id: so.Mapped[int] = so.mapped_column(sa.ForeignKey("users.id"))
+    franchise_id: so.Mapped[str] = so.mapped_column(sa.String(3))
+
+
 class Appearance(db.Model):
     __tablename__ = "appearances"
 

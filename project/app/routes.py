@@ -4,7 +4,7 @@ import sqlalchemy as sa
 from sqlalchemy import text
 from .forms import FranchiseForm, LoginForm, RegistrationForm
 from flask_login import current_user, login_user, login_required, logout_user
-from .models import Franchise, User
+from .models import Franchise, FranchiseSelection, User
 from .reports import build_manager_report, build_player_report, draw_franchise_member
 from urllib.parse import urlsplit
 
@@ -38,6 +38,13 @@ def index():
 
     if form.validate_on_submit():
         franchise_id = form.franchise.data
+        selection = FranchiseSelection(
+            user_id=current_user.id,
+            franchise_id=franchise_id,
+        )
+        db.session.add(selection)
+        db.session.commit()
+
         candidate = draw_franchise_member(franchise_id)
         if candidate is None:
             flash("No players or managers were found for that franchise.")
