@@ -45,6 +45,8 @@ def login():
     return render_template("login.html", title="Sign In", form=form)
 
 
+@app.route("logout")
+
 @app.get("/db-check")
 def db_check():
     with db.engine.connect() as conn:
