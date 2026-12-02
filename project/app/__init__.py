@@ -3,7 +3,9 @@ from dotenv import load_dotenv
 from sqlalchemy import URL
 from flask import Flask
 from flask_sqlalchemy import SQLAlchemy
-from flash_login import LoginManger
+from flash_login import LoginManager
+from app.models import User
+from app import db
 
 load_dotenv()
 
@@ -20,5 +22,6 @@ url = URL.create(
 
 app.config["SQLALCHEMY_DATABASE_URI"] = url
 db = SQLAlchemy(app)
+login = LoginManager(app)
 
 from . import routes
