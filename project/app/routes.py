@@ -6,7 +6,7 @@ from .forms import FranchiseForm, LoginForm
 from werkzeug.security import generate_password_hash
 from .forms import RegistrationForm
 from flask_login import current_user, login_user, login_required, logout_user
-from .models import User, Franchise
+from .models import User, Franchise, Appearance, Person, Team
 from urllib.parse import urlsplit
 
 
@@ -38,11 +38,38 @@ def index():
     form.franchise.choices = [(franchise_id, name) for franchise_id, name in franchises]
 
     selected_name = None
+    player_report = None
     if form.validate_on_submit():
         selected_name = dict(form.franchise.choices)[form.franchise.data]
 
+        statement = (
+            sa.select(
+                Person.nameFirst.label("first_name"),
+                Person.nameLast.label("last_name"),
+                sa.func.count(sa.distinct(Appearance.yearID)).label(
+                    "franchise_seasons"
+                ),
+                sa.func.sum(Appearance.G_all).label("franchise_games"),
+            )
+            .select_from(Appearance)
+            .join(
+                Team,
+                (Team.teamID == Appearance.teamID) & (Team.yearID == Appearance.yearID),
+            )
+            .join(Person, Person.playerID == Appearance.playerID)
+            .where(Team.franchID == form.francise.data, Appearance.G_all > 0)
+            .group_by(Person.playerID, Person.nameFirst, Person.nameLast)
+            .order_by(sa.func.rand())
+            .limit(1)
+        )
+        player_report = db.session.execute(statement).mappings().first()
+
     return render_template(
-        "index.html", title="Home Page", form=form, selected_name=selected_name
+        "index.html",
+        title="Home Page",
+        form=form,
+        selected_name=selected_name,
+        player_report=player_report,
     )
 
 
