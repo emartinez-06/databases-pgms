@@ -1,13 +1,13 @@
 from . import app, db
 from flask import render_template, flash, redirect, url_for, request
-from sqlalchemy as sa
+import sqlalchemy as sa
 from sqlalchemy import text
 from .forms import LoginForm
 from werkzeug.security import generate_password_hash
 from .forms import RegistrationForm
 from flask_login import current_user, login_user, login_required, logout_user
 from .models import User
-    from urllib.parse import urlsplit
+from urllib.parse import urlsplit
 
 
 
@@ -17,12 +17,11 @@ def register():
         return redirect(url_for("index"))
     form = RegistrationForm()
     if form.validate_on_submit():
-        if form.validate_on_submit():
-            user = User(username=form.username.data)
-            user.set_password(form.password.data)
-            db.session.add(user)
-            db.session.commit()
-            flask("You are now a registered user!")
+        user = User(username=form.username.data)
+        user.set_password(form.password.data)
+        db.session.add(user)
+        db.session.commit()
+        flash("You are now a registered user!")
         return redirect(url_for("login"))
     return render_template("register.html", title="Register", form=form)
 
@@ -45,7 +44,7 @@ def login():
         return redirect(url_for('index'))
     form = LoginForm()
     if form.validate_on_submit():
-        user = db.sesion.scalar(
+        user = db.session.scalar(
             sa.select(User).where(User.username == form.username.data))
         if user is None or not user.check_password(form.password.data):
             flash("Invalid username or password")
@@ -58,10 +57,10 @@ def login():
     return render_template("login.html", title="Sign In", form=form)
 
 
-@app.route("logout")
+@app.route("/logout")
 def logout():
     logout_user()
-    retruen redirect(url_for("index"))
+    return redirect(url_for("index"))
 
 @app.get("/db-check")
 def db_check():

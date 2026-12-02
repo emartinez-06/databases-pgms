@@ -4,7 +4,7 @@ from wtforms.validators import DataRequired, InputRequired, EqualTo, ValidationE
 from werkzeug.security import generate_password_hash
 from .models import User
 from . import db
-import sqlalchemy as sa for validate_username
+import sqlalchemy as sa
 
 class LoginForm(FlaskForm):
     username = StringField(

@@ -3,7 +3,6 @@ import sqlalchemy as sa
 import sqlalchemy.orm as so
 from . import db, login
 from flask_login import UserMixin
-from app import login
 
 
 @login.user_loader
