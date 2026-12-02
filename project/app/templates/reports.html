@@ -1,6 +1,4 @@
-{% extends "base.html" %}
-
-{% block content %}
+<section>
   <h1>{{ report_type }} report for {{ franchise_name }}</h1>
   {% if report %}
     <h2>
@@ -58,4 +56,4 @@
   {% else %}
     <p>No qualifying record found for {{ franchise_name }}.</p>
   {% endif %}
-{% endblock %}
+</section>

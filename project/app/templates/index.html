@@ -12,18 +12,8 @@
   {% endfor %}
 </form>
 
-{% if selected_name %}
-<p>Selected franchise: {{ selected_name }}</p>
-{% endif %}
-
-{% if player_report %}
-<h2>{{ player_report.first_name }} {{ player_report.last_name }}</h2>
-<p>Seasons with {{ selected_name }}:
-{{ player_report.franchise_seasons }} </p>
-<p>Games with {{ selected_name }}: {{ player_report.franchise_games }}</p>
-
-{% elif selected_name %}
-<p>No player appearances found for {{ selected_name }}.</p>
+{% if report_type %}
+  {% include "reports.html" %}
 {% endif %}
 {% endblock %}
 

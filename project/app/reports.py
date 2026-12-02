@@ -3,7 +3,6 @@ import sqlalchemy as sa
 from . import db
 from .models import (
     AllStarAppearance,
-    Appearance,
     Award,
     Fielding,
     HallOfFameBallot,
@@ -14,22 +13,66 @@ from .models import (
 )
 
 
+# Use total appearances when present. Otherwise use the larger game count
+# from batting and pitching, since the same game can appear in both.
+PLAYER_STINTS = sa.text("""
+    SELECT playerID, teamId AS teamID, yearID, G_all, G_dh
+    FROM appearances
+    WHERE G_all > 0
+    UNION ALL
+    SELECT stats.playerID, stats.teamID, stats.yearID, MAX(stats.games), 0
+    FROM (
+        SELECT playerID, teamID, yearID, SUM(b_G) AS games
+        FROM batting WHERE b_G > 0 GROUP BY playerID, teamID, yearID
+        UNION ALL
+        SELECT playerID, teamID, yearID, SUM(p_G) AS games
+        FROM pitching WHERE p_G > 0 GROUP BY playerID, teamID, yearID
+    ) AS stats
+    WHERE NOT EXISTS (
+        SELECT 1 FROM appearances AS a
+        WHERE a.playerID = stats.playerID AND a.teamId = stats.teamID
+          AND a.yearID = stats.yearID AND a.G_all > 0
+    )
+    GROUP BY stats.playerID, stats.teamID, stats.yearID
+""").columns(
+    playerID=sa.String, teamID=sa.String, yearID=sa.Integer,
+    G_all=sa.Integer, G_dh=sa.Integer,
+).cte("player_stints")
+
+
+def draw_franchise_member(franchise_id):
+    players = (
+        sa.select(PLAYER_STINTS.c.playerID.label("person_id"), sa.literal("Player").label("role"))
+        .join(Team, (Team.teamID == PLAYER_STINTS.c.teamID) & (Team.yearID == PLAYER_STINTS.c.yearID))
+        .where(Team.franchID == franchise_id)
+    )
+    managers = (
+        sa.select(Manager.playerID, sa.literal("Manager"))
+        .join(Team, (Team.teamID == Manager.teamID) & (Team.yearID == Manager.yearID))
+        .where(Team.franchID == franchise_id, Manager.manager_G > 0)
+    )
+    # UNION gives each person one chance per qualifying role, regardless of stints.
+    candidates = players.union(managers).subquery()
+    return db.session.execute(
+        sa.select(candidates).order_by(sa.func.rand()).limit(1)
+    ).first()
+
+
 def build_player_report(player_id, franchise_id):
     """Return career and franchise statistics for a particular player."""
     statement = (
         sa.select(
-            sa.func.count(sa.distinct(Appearance.yearID)),
-            sa.func.sum(Appearance.G_all),
-            sa.func.max(Appearance.G_dh),
+            sa.func.count(sa.distinct(PLAYER_STINTS.c.yearID)),
+            sa.func.sum(PLAYER_STINTS.c.G_all),
+            sa.func.max(PLAYER_STINTS.c.G_dh),
         )
-        .select_from(Appearance)
+        .select_from(PLAYER_STINTS)
         .join(
             Team,
-            (Team.teamID == Appearance.teamID) & (Team.yearID == Appearance.yearID),
+            (Team.teamID == PLAYER_STINTS.c.teamID) & (Team.yearID == PLAYER_STINTS.c.yearID),
         )
         .where(
-            Appearance.playerID == player_id,
-            Appearance.G_all > 0,
+            PLAYER_STINTS.c.playerID == player_id,
             Team.franchID == franchise_id,
         )
     )
@@ -55,8 +98,8 @@ def build_player_report(player_id, franchise_id):
         positions.append("DH")
 
     career_seasons = db.session.scalar(
-        sa.select(sa.func.count(sa.distinct(Appearance.yearID))).where(
-            Appearance.playerID == player_id, Appearance.G_all > 0
+        sa.select(sa.func.count(sa.distinct(PLAYER_STINTS.c.yearID))).where(
+            PLAYER_STINTS.c.playerID == player_id
         )
     )
     awards = db.session.execute(

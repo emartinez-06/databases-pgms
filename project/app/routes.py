@@ -2,11 +2,10 @@ from . import app, db
 from flask import render_template, flash, redirect, url_for, request
 import sqlalchemy as sa
 from sqlalchemy import text
-from .forms import FranchiseForm, LoginForm
-from werkzeug.security import generate_password_hash
-from .forms import RegistrationForm
+from .forms import FranchiseForm, LoginForm, RegistrationForm
 from flask_login import current_user, login_user, login_required, logout_user
-from .models import User, Franchise, Appearance, Person, Team
+from .models import Franchise, User
+from .reports import build_manager_report, build_player_report, draw_franchise_member
 from urllib.parse import urlsplit
 
 
@@ -37,40 +36,25 @@ def index():
     )
     form.franchise.choices = [(franchise_id, name) for franchise_id, name in franchises]
 
-    selected_name = None
-    player_report = None
     if form.validate_on_submit():
-        selected_name = dict(form.franchise.choices)[form.franchise.data]
+        franchise_id = form.franchise.data
+        candidate = draw_franchise_member(franchise_id)
+        if candidate is None:
+            flash("No players or managers were found for that franchise.")
+            return render_template("index.html", title="Home Page", form=form)
 
-        statement = (
-            sa.select(
-                Person.nameFirst.label("first_name"),
-                Person.nameLast.label("last_name"),
-                sa.func.count(sa.distinct(Appearance.yearID)).label(
-                    "franchise_seasons"
-                ),
-                sa.func.sum(Appearance.G_all).label("franchise_games"),
-            )
-            .select_from(Appearance)
-            .join(
-                Team,
-                (Team.teamID == Appearance.teamID) & (Team.yearID == Appearance.yearID),
-            )
-            .join(Person, Person.playerID == Appearance.playerID)
-            .where(Team.franchID == form.franchise.data, Appearance.G_all > 0)
-            .group_by(Person.playerID, Person.nameFirst, Person.nameLast)
-            .order_by(sa.func.rand())
-            .limit(1)
+        person_id, role = candidate
+        builder = build_player_report if role == "Player" else build_manager_report
+        return render_template(
+            "index.html",
+            title="Home Page",
+            form=form,
+            franchise_name=dict(form.franchise.choices)[franchise_id],
+            report_type=role,
+            report=builder(person_id, franchise_id),
         )
-        player_report = db.session.execute(statement).mappings().first()
 
-    return render_template(
-        "index.html",
-        title="Home Page",
-        form=form,
-        selected_name=selected_name,
-        player_report=player_report,
-    )
+    return render_template("index.html", title="Home Page", form=form)
 
 
 @app.route("/login", methods=["GET", "POST"])
