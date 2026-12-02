@@ -6,7 +6,7 @@ from .forms import FranchiseForm, LoginForm
 from werkzeug.security import generate_password_hash
 from .forms import RegistrationForm
 from flask_login import current_user, login_user, login_required, logout_user
-from .models import User
+from .models import User, Franchise
 from urllib.parse import urlsplit
 
 
@@ -30,21 +30,20 @@ def register():
 @login_required
 def index():
     form = FranchiseForm()
-    franchises = db.session.execute(text("""
-        SELECT franchID, franchName
-        FROM franchises
-        ORDER BY franchName, franchID
-    """))
-    form.franchise.choices = [
-        (row.franchID, row.franchName) for row in franchises
-    ]
+    franchises = db.session.execute(
+        sa.select(Franchise.franchID, Franchise.franchName).order_by(
+            Franchise.franchName, Franchise.franchID
+        )
+    )
+    form.franchise.choices = [(franchise_id, name) for franchise_id, name in franchises]
 
     selected_name = None
     if form.validate_on_submit():
         selected_name = dict(form.franchise.choices)[form.franchise.data]
 
-    return render_template("index.html", title="Home Page", form=form,
-                           selected_name=selected_name)
+    return render_template(
+        "index.html", title="Home Page", form=form, selected_name=selected_name
+    )
 
 
 @app.route("/login", methods=["GET", "POST"])

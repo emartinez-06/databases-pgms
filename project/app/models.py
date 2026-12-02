@@ -25,3 +25,10 @@ class User(UserMixin, db.Model):
 
     def __repr__(self):
         return "<User {}>".format(self.username)
+
+
+class Franchise(db.Model):
+    __tablename__ = "franchises"
+
+    franchID: so.Mapped[str] = so.mapped_column(primary_key=True)
+    franchName: so.Mapped[str] = so.mapped_column()
