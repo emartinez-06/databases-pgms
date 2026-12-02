@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <h1>{{ report_type }} report for {{ franchise_name }}</h1>
+  {% if report %}
+    <h2>
+      {% if report.person %}
+        {{ report.person.nameFirst or "" }} {{ report.person.nameLast or "" }}
+      {% else %}
+        {{ report.person_id }}
+      {% endif %}
+    </h2>
+    <dl>
+      <dt>Franchise seasons</dt>
+      <dd>{{ report.franchise_seasons }}</dd>
+      <dt>Franchise games</dt>
+      <dd>{{ report.franchise_games }}</dd>
+      <dt>Career seasons</dt>
+      <dd>{{ report.career_seasons }}</dd>
+    </dl>
+
+    {% if report_type == "Player" %}
+      <h3>Positions played for {{ franchise_name }}</h3>
+      <p>{{ report.positions | join(", ") if report.positions else "No positions recorded." }}</p>
+
+      <h3>Career awards and accomplishments</h3>
+      {% if report.awards or report.all_star_games or report.hall_of_fame %}
+        <ul>
+          {% for award in report.awards %}
+            <li>{{ award.yearID }} · {{ award.awardID }}</li>
+          {% endfor %}
+          {% for appearance in report.all_star_games %}
+            <li>{{ appearance.yearID }} · All-Star games played: {{ appearance.games }}</li>
+          {% endfor %}
+          {% for ballot in report.hall_of_fame %}
+            <li>
+              {{ ballot.yearID }} · Hall of Fame{% if ballot.votedBy %} ({{ ballot.votedBy }}){% endif %}
+              {% if ballot.votes is not none %} · {{ ballot.votes }} votes{% if ballot.ballots is not none %} of {{ ballot.ballots }} ballots{% endif %}{% endif %}
+              {% if ballot.inducted == "Y" %} · Inducted{% endif %}
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p>No awards or accomplishments recorded.</p>
+      {% endif %}
+    {% else %}
+      <h3>Postseason series with {{ franchise_name }}</h3>
+      {% if report.series %}
+        <ul>
+          {% for series in report.series %}
+            <li>{{ series.yearID }} · {{ series.round }} · {{ series.teamIDwinner }} defeated {{ series.teamIDloser }}</li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p>No postseason series recorded for this manager with {{ franchise_name }}.</p>
+      {% endif %}
+    {% endif %}
+  {% else %}
+    <p>No qualifying record found for {{ franchise_name }}.</p>
+  {% endif %}
+{% endblock %}

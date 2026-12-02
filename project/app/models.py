@@ -42,6 +42,18 @@ class Appearance(db.Model):
     teamID: so.Mapped[str] = so.mapped_column("teamId")
     yearID: so.Mapped[int] = so.mapped_column()
     G_all: so.Mapped[int | None] = so.mapped_column()
+    G_dh: so.Mapped[int | None] = so.mapped_column()
+
+
+class Fielding(db.Model):
+    __tablename__ = "fielding"
+
+    fielding_ID: so.Mapped[int] = so.mapped_column(primary_key=True)
+    playerID: so.Mapped[str] = so.mapped_column()
+    teamID: so.Mapped[str] = so.mapped_column()
+    yearID: so.Mapped[int] = so.mapped_column()
+    position: so.Mapped[str] = so.mapped_column()
+    f_G: so.Mapped[int | None] = so.mapped_column()
 
 
 class Team(db.Model):
@@ -58,3 +70,53 @@ class Person(db.Model):
     playerID: so.Mapped[str] = so.mapped_column(primary_key=True)
     nameFirst: so.Mapped[str | None] = so.mapped_column()
     nameLast: so.Mapped[str | None] = so.mapped_column()
+
+
+class Manager(db.Model):
+    __tablename__ = "managers"
+
+    managers_ID: so.Mapped[int] = so.mapped_column(primary_key=True)
+    playerID: so.Mapped[str] = so.mapped_column()
+    teamID: so.Mapped[str] = so.mapped_column()
+    yearID: so.Mapped[int] = so.mapped_column()
+    manager_G: so.Mapped[int | None] = so.mapped_column()
+
+
+class PostseasonSeries(db.Model):
+    __tablename__ = "seriespost"
+
+    seriespost_ID: so.Mapped[int] = so.mapped_column(primary_key=True)
+    teamIDwinner: so.Mapped[str] = so.mapped_column()
+    teamIDloser: so.Mapped[str] = so.mapped_column()
+    yearID: so.Mapped[int] = so.mapped_column()
+    round: so.Mapped[str] = so.mapped_column()
+
+
+class Award(db.Model):
+    __tablename__ = "awards"
+
+    awards_ID: so.Mapped[int] = so.mapped_column(primary_key=True)
+    playerID: so.Mapped[str] = so.mapped_column()
+    yearID: so.Mapped[int] = so.mapped_column()
+    awardID: so.Mapped[str] = so.mapped_column()
+
+
+class AllStarAppearance(db.Model):
+    __tablename__ = "allstarfull"
+
+    allstarfull_ID: so.Mapped[int] = so.mapped_column(primary_key=True)
+    playerID: so.Mapped[str] = so.mapped_column()
+    yearID: so.Mapped[int] = so.mapped_column()
+    GP: so.Mapped[int | None] = so.mapped_column()
+
+
+class HallOfFameBallot(db.Model):
+    __tablename__ = "halloffame"
+
+    halloffame_ID: so.Mapped[int] = so.mapped_column(primary_key=True)
+    playerID: so.Mapped[str] = so.mapped_column()
+    yearID: so.Mapped[int] = so.mapped_column()
+    votedBy: so.Mapped[str | None] = so.mapped_column()
+    votes: so.Mapped[int | None] = so.mapped_column()
+    ballots: so.Mapped[int | None] = so.mapped_column()
+    inducted: so.Mapped[str | None] = so.mapped_column()
