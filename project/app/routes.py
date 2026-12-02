@@ -9,6 +9,8 @@ from .forms import RegistrationForm
 @app.route("/register", methods=["GET", "POST"])
 def register():
     form = RegistrationForm()
+    if form.validate_on_submit():
+        return redirect(url_for("login"))
     return render_template("register.html", title="Register", form=form)
 
 

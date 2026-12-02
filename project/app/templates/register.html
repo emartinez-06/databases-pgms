@@ -6,15 +6,16 @@
 <form method="post">
   {{ form.hidden_tag() }}
 
-  {% for field in (form.username, form.password) %}
+  {% for field in (form.username, form.password, form.confirm) %}
     <p>
         {{ field.label }}<br>
         {{ field() }}
         {% for error in field.errors %}
-          <span>{{ error }}</span>
+          <span style="color: red;">[{{ error }}]</span>
         {% endfor %}
     </p>
 {% endfor %}
+<p>{{ form.remember_me() }} {{ form.remember_me.label }}</p>
 {{ form.submit() }}
 </form>
 {% endblock %}
