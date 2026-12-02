@@ -1,32 +1,42 @@
 from . import app, db
-from flask import render_template, flash, redirect, url_for
+from flask import render_template, flash, redirect, url_for, request
 from sqlalchemy as sa
 from sqlalchemy import text
 from .forms import LoginForm
 from werkzeug.security import generate_password_hash
 from .forms import RegistrationForm
-from flask_login import current_user, login_user
-    from .models import User
+from flask_login import current_user, login_user, login_required, logout_user
+from .models import User
+    from urllib.parse import urlsplit
 
 
 
 @app.route("/register", methods=["GET", "POST"])
 def register():
+    if current_user.is_authenticated:
+        return redirect(url_for("index"))
     form = RegistrationForm()
     if form.validate_on_submit():
+        if form.validate_on_submit():
+            user = User(username=form.username.data)
+            user.set_password(form.password.data)
+            db.session.add(user)
+            db.session.commit()
+            flask("You are now a registered user!")
         return redirect(url_for("login"))
     return render_template("register.html", title="Register", form=form)
 
 
 @app.route("/")
 @app.route("/index")
+@login_required
 def index():
     user = {"username": "Erick"}
     posts = [
         {"author": {"username": "John"}, "body": "Beautiful day in Portland!"},
         {"author": {"username": "Susan"}, "body": "The movie was good!"},
     ]
-    return render_template("index.html", title="home", user=user, posts=posts)
+    return render_template("index.html", title="Home Page", user=user)
 
 
 @app.route("/login", methods=["GET", "POST"])
@@ -41,11 +51,17 @@ def login():
             flash("Invalid username or password")
             return redirect(url_for('login'))
         login_user(user, remember=form.remember_me.data)
-        return redirect(url_for("index"))
+        next_page = request.args.get("next")
+        if not next_page or urlsplit(next_page).netloc != '':
+            next_page = url_for("index")
+        return redirect(next_page)
     return render_template("login.html", title="Sign In", form=form)
 
 
 @app.route("logout")
+def logout():
+    logout_user()
+    retruen redirect(url_for("index"))
 
 @app.get("/db-check")
 def db_check():

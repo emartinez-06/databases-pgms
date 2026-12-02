@@ -1,7 +1,7 @@
 from werkzeug.security import generate_password_hash, check_password_hash
 import sqlalchemy as sa
 import sqlalchemy.orm as so
-from . import db
+from . import db, login
 from flask_login import UserMixin
 from app import login
 

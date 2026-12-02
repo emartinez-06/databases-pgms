@@ -1,8 +1,10 @@
 from flask_wtf import FlaskForm
 from wtforms import StringField, PasswordField, BooleanField, SubmitField
-from wtforms.validators import DataRequired, InputRequired, EqualTo
+from wtforms.validators import DataRequired, InputRequired, EqualTo, ValidationError
 from werkzeug.security import generate_password_hash
-
+from .models import User
+from . import db
+import sqlalchemy as sa for validate_username
 
 class LoginForm(FlaskForm):
     username = StringField(
@@ -29,6 +31,11 @@ class RegistrationForm(FlaskForm):
     confirm = PasswordField("Repeat Passowrd")
     remember_me = BooleanField("Remember Me")
     submit = SubmitField("Sign In")
+
+    def validate_username(self, username):
+        user = db.session.scalar(sa.select(User).where(User.username == username.data))
+        if user is not None:
+            raise ValidationError("username taken use a different one")
 
 
 class ChangePassword(FlaskForm):
