@@ -10,7 +10,6 @@ from .models import User
 from urllib.parse import urlsplit
 
 
-
 @app.route("/register", methods=["GET", "POST"])
 def register():
     if current_user.is_authenticated:
@@ -26,32 +25,43 @@ def register():
     return render_template("register.html", title="Register", form=form)
 
 
-@app.route("/")
-@app.route("/index")
+@app.route("/", methods=["GET", "POST"])
+@app.route("/index", methods=["GET", "POST"])
 @login_required
 def index():
-    user = {"username": "Erick"}
-    posts = [
-        {"author": {"username": "John"}, "body": "Beautiful day in Portland!"},
-        {"author": {"username": "Susan"}, "body": "The movie was good!"},
+    form = FranchiseForm()
+    franchises = db.session.execute(text("""
+        SELECT franchID, franchName
+        FROM franchises
+        ORDER BY franchName, franchID
+                                    """"))
+    form.franchise.choices = [
+        (row.franchID, row.franchName) for row in franchises
     ]
-    return render_template("index.html", title="Home Page", user=user)
+
+    selected_name = None
+    if form.validate_on_submit():
+        selected_name = dict(form.franchise.choices)[form.franchise.data]
+
+    return render_template("index.html", title="Home Page", form=form,
+                           selected_name=selected_name)
 
 
 @app.route("/login", methods=["GET", "POST"])
 def login():
     if current_user.is_authenticated:
-        return redirect(url_for('index'))
+        return redirect(url_for("index"))
     form = LoginForm()
     if form.validate_on_submit():
         user = db.session.scalar(
-            sa.select(User).where(User.username == form.username.data))
+            sa.select(User).where(User.username == form.username.data)
+        )
         if user is None or not user.check_password(form.password.data):
             flash("Invalid username or password")
-            return redirect(url_for('login'))
+            return redirect(url_for("login"))
         login_user(user, remember=form.remember_me.data)
         next_page = request.args.get("next")
-        if not next_page or urlsplit(next_page).netloc != '':
+        if not next_page or urlsplit(next_page).netloc != "":
             next_page = url_for("index")
         return redirect(next_page)
     return render_template("login.html", title="Sign In", form=form)
@@ -61,6 +71,7 @@ def login():
 def logout():
     logout_user()
     return redirect(url_for("index"))
+
 
 @app.get("/db-check")
 def db_check():

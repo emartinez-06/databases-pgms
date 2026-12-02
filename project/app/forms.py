@@ -1,10 +1,18 @@
-from flask_wtf import FlaskForm
+from flask_wtf import FlaskForm, SelectField
 from wtforms import StringField, PasswordField, BooleanField, SubmitField
 from wtforms.validators import DataRequired, InputRequired, EqualTo, ValidationError
 from werkzeug.security import generate_password_hash
 from .models import User
 from . import db
 import sqlalchemy as sa
+
+
+class FranchiseForm(FlaskForm):
+    franchise = SelectField(
+        "Franchise", validators=[DataRequired(message="franchise required")]
+    )
+    submit = SubmitField("Select franchise")
+
 
 class LoginForm(FlaskForm):
     username = StringField(
