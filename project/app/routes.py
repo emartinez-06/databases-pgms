@@ -1,4 +1,4 @@
-from . import app, engine
+from . import app, db
 from flask import render_template, flash, redirect, url_for
 from sqlalchemy import text
 from .forms import LoginForm
@@ -40,6 +40,6 @@ def login():
 
 @app.get("/db-check")
 def db_check():
-    with engine.connect() as conn:
+    with db.engine.connect() as conn:
         results = conn.execute(text("SELECT 1")).scalar_one()
         return {"database connected": results == 1}

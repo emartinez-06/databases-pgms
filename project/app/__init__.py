@@ -1,7 +1,9 @@
 import os
 from dotenv import load_dotenv
-from sqlalchemy import create_engine, URL
+from sqlalchemy import URL
 from flask import Flask
+from flask_sqlalchemy import SQLAlchemy
+from flash_login import LoginManger
 
 load_dotenv()
 
@@ -16,9 +18,7 @@ url = URL.create(
     database="baseball",
 )
 
-engine = create_engine(url)
-
-with engine.connect() as conn:
-    print("Connected to MariaDB")
+app.config["SQLALCHEMY_DATABASE_URI"] = url
+db = SQLAlchemy(app)
 
 from . import routes
