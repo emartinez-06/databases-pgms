@@ -57,7 +57,7 @@ def index():
                 (Team.teamID == Appearance.teamID) & (Team.yearID == Appearance.yearID),
             )
             .join(Person, Person.playerID == Appearance.playerID)
-            .where(Team.franchID == form.francise.data, Appearance.G_all > 0)
+            .where(Team.franchID == form.franchise.data, Appearance.G_all > 0)
             .group_by(Person.playerID, Person.nameFirst, Person.nameLast)
             .order_by(sa.func.rand())
             .limit(1)

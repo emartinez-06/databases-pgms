@@ -39,7 +39,7 @@ class Appearance(db.Model):
 
     appearances_ID: so.Mapped[int] = so.mapped_column(primary_key=True)
     playerID: so.Mapped[str] = so.mapped_column()
-    teamID: so.Mapped[str] = so.mapped_column()
+    teamID: so.Mapped[str] = so.mapped_column("teamId")
     yearID: so.Mapped[int] = so.mapped_column()
     G_all: so.Mapped[int | None] = so.mapped_column()
 
@@ -50,7 +50,7 @@ class Team(db.Model):
     teams_ID: so.Mapped[int] = so.mapped_column(primary_key=True)
     teamID: so.Mapped[str] = so.mapped_column()
     yearID: so.Mapped[int] = so.mapped_column()
-    franchID so.Mapped[str] = so.mapped_column()
+    franchID: so.Mapped[str] = so.mapped_column()
 
 class Person(db.Model):
     __tablename__ = "people"
