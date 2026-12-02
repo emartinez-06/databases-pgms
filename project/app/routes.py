@@ -2,7 +2,7 @@ from . import app, db
 from flask import render_template, flash, redirect, url_for, request
 import sqlalchemy as sa
 from sqlalchemy import text
-from .forms import LoginForm
+from .forms import FranchiseForm, LoginForm
 from werkzeug.security import generate_password_hash
 from .forms import RegistrationForm
 from flask_login import current_user, login_user, login_required, logout_user
@@ -34,7 +34,7 @@ def index():
         SELECT franchID, franchName
         FROM franchises
         ORDER BY franchName, franchID
-                                    """"))
+    """))
     form.franchise.choices = [
         (row.franchID, row.franchName) for row in franchises
     ]

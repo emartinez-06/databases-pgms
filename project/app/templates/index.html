@@ -6,14 +6,14 @@
   {{ form.hidden_tag() }}
   {{ form.franchise.label }}
   {{ form.franchise() }}
-  {{ form.submit }}
+  {{ form.submit() }}
   {% for error in form.franchise.errors %}
     <p>{{ error }}</p>
   {% endfor %}
 </form>
 
 {% if selected_name %}
-<p>Selected francgiseL {{ selected_name }}</p>
+<p>Selected franchise: {{ selected_name }}</p>
 {% endif %}
 {% endblock %}
 
