@@ -3,41 +3,54 @@ import sqlalchemy as sa
 from . import db
 from .models import (
     AllStarAppearance,
+    Appearance,
     Award,
+    Batting,
     Fielding,
     HallOfFameBallot,
     Manager,
     Person,
+    Pitching,
     PostseasonSeries,
     Team,
 )
 
 
-# Use total appearances when present. Otherwise use the larger game count
-# from batting and pitching, since the same game can appear in both.
-PLAYER_STINTS = sa.text("""
-    SELECT playerID, teamId AS teamID, yearID, G_all, G_dh
-    FROM appearances
-    WHERE G_all > 0
-    UNION ALL
-    SELECT stats.playerID, stats.teamID, stats.yearID, MAX(stats.games), 0
-    FROM (
-        SELECT playerID, teamID, yearID, SUM(b_G) AS games
-        FROM batting WHERE b_G > 0 GROUP BY playerID, teamID, yearID
-        UNION ALL
-        SELECT playerID, teamID, yearID, SUM(p_G) AS games
-        FROM pitching WHERE p_G > 0 GROUP BY playerID, teamID, yearID
-    ) AS stats
-    WHERE NOT EXISTS (
-        SELECT 1 FROM appearances AS a
-        WHERE a.playerID = stats.playerID AND a.teamId = stats.teamID
-          AND a.yearID = stats.yearID AND a.G_all > 0
+def _games_by_team_season(model, games):
+    return (
+        sa.select(model.playerID, model.teamID, model.yearID.label("yearID"),
+                  sa.func.sum(games).label("games"))
+        .where(games > 0)
+        .group_by(model.playerID, model.teamID, model.yearID)
     )
-    GROUP BY stats.playerID, stats.teamID, stats.yearID
-""").columns(
-    playerID=sa.String, teamID=sa.String, yearID=sa.Integer,
-    G_all=sa.Integer, G_dh=sa.Integer,
-).cte("player_stints")
+
+
+def _player_stints():
+    appearances = sa.select(
+        Appearance.playerID, Appearance.teamID.label("teamID"),
+        Appearance.yearID, Appearance.G_all, Appearance.G_dh,
+    ).where(Appearance.G_all > 0)
+
+    stats = _games_by_team_season(Batting, Batting.b_G).union_all(
+        _games_by_team_season(Pitching, Pitching.p_G)
+    ).subquery()
+    has_appearance = sa.exists().where(
+        Appearance.playerID == stats.c.playerID,
+        Appearance.teamID == stats.c.teamID,
+        Appearance.yearID == stats.c.yearID,
+        Appearance.G_all > 0,
+    )
+    # Batting and pitching can count the same games, so use the larger total.
+    missing_stints = (
+        sa.select(stats.c.playerID, stats.c.teamID, stats.c.yearID,
+                  sa.func.max(stats.c.games), sa.literal(0))
+        .where(~has_appearance)
+        .group_by(stats.c.playerID, stats.c.teamID, stats.c.yearID)
+    )
+    return appearances.union_all(missing_stints).cte("player_stints")
+
+
+PLAYER_STINTS = _player_stints()
 
 
 def draw_franchise_member(franchise_id):

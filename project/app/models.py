@@ -45,6 +45,26 @@ class Appearance(db.Model):
     G_dh: so.Mapped[int | None] = so.mapped_column()
 
 
+class Batting(db.Model):
+    __tablename__ = "batting"
+
+    batting_ID: so.Mapped[int] = so.mapped_column(primary_key=True)
+    playerID: so.Mapped[str] = so.mapped_column()
+    teamID: so.Mapped[str] = so.mapped_column()
+    yearID: so.Mapped[int] = so.mapped_column("yearId")
+    b_G: so.Mapped[int | None] = so.mapped_column()
+
+
+class Pitching(db.Model):
+    __tablename__ = "pitching"
+
+    pitching_ID: so.Mapped[int] = so.mapped_column(primary_key=True)
+    playerID: so.Mapped[str] = so.mapped_column()
+    teamID: so.Mapped[str] = so.mapped_column()
+    yearID: so.Mapped[int] = so.mapped_column()
+    p_G: so.Mapped[int | None] = so.mapped_column()
+
+
 class Fielding(db.Model):
     __tablename__ = "fielding"
 
