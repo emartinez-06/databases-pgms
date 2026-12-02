@@ -1,5 +1,5 @@
 -- Erick Martinez
--- Project
+-- Final Project
 
 -- Creating a user table
 CREATE TABLE users (
