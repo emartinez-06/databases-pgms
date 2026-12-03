@@ -129,6 +129,24 @@ def list_random_franchise_players(franchise_id):
     return db.session.scalars(statement).all()
 
 
+def list_franchise_managers_without_playing_careers(franchise_id):
+    # Check playing records across all franchises.
+    played = sa.exists(
+        sa.select(1)
+        .select_from(PLAYER_STINTS)
+        .where(PLAYER_STINTS.c.playerID == Manager.playerID)
+    )
+    statement = (
+        sa.select(Person)
+        .join(Manager, Manager.playerID == Person.playerID)
+        .join(Team, (Team.teamID == Manager.teamID) & (Team.yearID == Manager.yearID))
+        .where(Team.franchID == franchise_id, Manager.manager_G > 0, ~played)
+        .distinct()
+        .order_by(Person.nameLast, Person.nameFirst, Person.playerID)
+    )
+    return db.session.scalars(statement).all()
+
+
 def build_player_report(player_id, franchise_id):
     """Return career and franchise statistics for a particular player."""
     statement = (

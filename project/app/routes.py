@@ -10,6 +10,7 @@ from .reports import (
     build_player_report,
     draw_franchise_member,
     list_franchise_all_stars,
+    list_franchise_managers_without_playing_careers,
     list_random_franchise_players,
 )
 from urllib.parse import urlsplit
@@ -64,6 +65,15 @@ def index():
                 list_franchise_id=franchise_id,
                 list_players=list_random_franchise_players(franchise_id),
             )
+        if action == "managers":
+            return render_template(
+                "index.html",
+                title="Home Page",
+                form=form,
+                managers_franchise_name=dict(form.franchise.choices)[franchise_id],
+                managers_franchise_id=franchise_id,
+                managers=list_franchise_managers_without_playing_careers(franchise_id),
+            )
         selection = FranchiseSelection(
             user_id=current_user.id,
             franchise_id=franchise_id,
@@ -102,10 +112,30 @@ def player_report(franchise_id, player_id):
         abort(404)
 
     return render_template(
-        "player_report.html",
+        "member_report.html",
         title="Player Report",
         franchise_name=franchise.franchName,
         report_type="Player",
+        report=report,
+    )
+
+
+@app.get("/franchises/<franchise_id>/managers/<manager_id>")
+@login_required
+def manager_report(franchise_id, manager_id):
+    franchise = db.session.get(Franchise, franchise_id)
+    if franchise is None:
+        abort(404)
+
+    report = build_manager_report(manager_id, franchise_id)
+    if report is None:
+        abort(404)
+
+    return render_template(
+        "member_report.html",
+        title="Manager Report",
+        franchise_name=franchise.franchName,
+        report_type="Manager",
         report=report,
     )
 

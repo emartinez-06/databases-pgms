@@ -10,7 +10,7 @@
 
   <button type="submit" name="action" value="cheat">Cheat</button>
   <button type="submit" name="action" value="list">List</button>
-  <button type="submit"name="action" value="managers">Managers</button>
+  <button type="submit" name="action" value="managers">Managers</button>
   <button type="submit"name="action" value="history">History</button>
 
   {% for error in form.franchise.errors %}
@@ -45,6 +45,22 @@
       </li>
     {% else %}
       <li>No players were found for this franchise.</li>
+    {% endfor %}
+  </ul>
+{% endif %}
+
+{% if managers_franchise_name %}
+  <h2>Managers who never played for any franchise</h2>
+  <p>{{ managers_franchise_name }}</p>
+  <ul>
+    {% for manager in managers %}
+      <li>
+        <a href="{{ url_for('manager_report', franchise_id=managers_franchise_id, manager_id=manager.playerID) }}">
+          {{ ((manager.nameFirst or '') ~ ' ' ~ (manager.nameLast or '')) | trim or manager.playerID }}
+        </a>
+      </li>
+    {% else %}
+      <li>No managers without playing careers were found for this franchise.</li>
     {% endfor %}
   </ul>
 {% endif %}
