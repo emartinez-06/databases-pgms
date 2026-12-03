@@ -122,11 +122,11 @@ def list_random_franchise_players(franchise_id):
     )
     statement = (
         sa.select(Person)
-        .jopin(plauer_ids, playerplayer_ids.c.playerID == Person.playerID)
+        .join(player_ids, player_ids.c.playerID == Person.playerID)
         .order_by(sa.func.rand())
         .limit(20)
     )
-    return db.sessoin.scalars(statement).all()
+    return db.session.scalars(statement).all()
 
 
 def build_player_report(player_id, franchise_id):

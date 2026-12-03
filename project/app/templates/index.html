@@ -9,7 +9,7 @@
   {{ form.submit() }}
 
   <button type="submit" name="action" value="cheat">Cheat</button>
-  <button type="submit"name="action" value="list">List</button>
+  <button type="submit" name="action" value="list">List</button>
   <button type="submit"name="action" value="managers">Managers</button>
   <button type="submit"name="action" value="history">History</button>
 
@@ -33,6 +33,21 @@
 </ul>
 {% endif %}
 
+
+{% if list_franchise_name %}
+  <h2>Random players for {{ list_franchise_name }}</h2>
+  <ul>
+    {% for player in list_players %}
+      <li>
+        <a href="{{ url_for('player_report', franchise_id=list_franchise_id, player_id=player.playerID) }}">
+          {{ ((player.nameFirst or '') ~ ' ' ~ (player.nameLast or '')) | trim or player.playerID }}
+        </a>
+      </li>
+    {% else %}
+      <li>No players were found for this franchise.</li>
+    {% endfor %}
+  </ul>
+{% endif %}
 
 {% if report_type %}
   {% include "reports.html" %}

@@ -60,9 +60,9 @@ def index():
                 "index.html",
                 title="Home Page",
                 form=form,
-                cheat_franchise_name=dict(form.franchise.choices)[franchise_id],
-                cheat_franchise_id=franchise_id,
-                cheat_players=list_random_franchise_players(franchise_id),
+                list_franchise_name=dict(form.franchise.choices)[franchise_id],
+                list_franchise_id=franchise_id,
+                list_players=list_random_franchise_players(franchise_id),
             )
         selection = FranchiseSelection(
             user_id=current_user.id,
