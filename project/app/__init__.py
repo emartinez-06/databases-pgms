@@ -7,15 +7,17 @@ from flask_login import LoginManager
 
 load_dotenv()
 
+from csi3335f2025 import mysql
+
 app = Flask(__name__)
 app.config["SECRET_KEY"] = os.getenv("SECRET_KEY")
 
 url = URL.create(
     "mysql+pymysql",
-    username="baseball_user",
-    password=os.getenv("PASSWORD"),
-    host="127.0.0.1",
-    database="baseball",
+    username=mysql["user"],
+    password=mysql["password"],
+    host=mysql["host"],
+    database=mysql["database"],
 )
 
 app.config["SQLALCHEMY_DATABASE_URI"] = url
