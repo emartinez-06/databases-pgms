@@ -43,6 +43,18 @@ def index():
     )
     form.franchise.choices = [(franchise_id, name) for franchise_id, name in franchises]
 
+    if request.method == "GET":
+        recent_franchises = db.session.execute(
+            sa.select(Franchise.franchID, Franchise.franchName)
+            .join(
+                FranchiseSelection
+                FranchiseSelection.franchise_id == Franchise.franchID,
+            )
+            .where(FranchiseSelection.user_id == current_user.id)
+            .order_by(FranchiseSelection.id.desc())
+            .limit(5)
+        ).all()
+
     if form.validate_on_submit():
         franchise_id = form.franchise.data
 
