@@ -38,6 +38,17 @@ def index():
 
     if form.validate_on_submit():
         franchise_id = form.franchise.data
+
+        action = request.form.get("action")
+        button_labels = {
+            "cheat": "Cheat",
+            "list": "List",
+            "managers": "Managers",
+            "history": "History",
+        }
+        if action in button_labels:
+            flash(f"{button_labels[action]} clicked.")
+            return render_template("index.html", title="Home Page", form=form)
         selection = FranchiseSelection(
             user_id=current_user.id,
             franchise_id=franchise_id,

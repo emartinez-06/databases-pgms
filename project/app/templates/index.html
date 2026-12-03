@@ -7,6 +7,12 @@
   {{ form.franchise.label }}
   {{ form.franchise() }}
   {{ form.submit() }}
+
+  <button type="submit"name="action" value="cheat">Cheat</button>
+  <button type="submit"name="action" value="list">List</button>
+  <button type="submit"name="action" value="managers">Managers</button>
+  <button type="submit"name="action" value="history">History</button>
+
   {% for error in form.franchise.errors %}
     <p>{{ error }}</p>
   {% endfor %}

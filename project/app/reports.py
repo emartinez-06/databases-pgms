@@ -18,8 +18,12 @@ from .models import (
 
 def _games_by_team_season(model, games):
     return (
-        sa.select(model.playerID, model.teamID, model.yearID.label("yearID"),
-                  sa.func.sum(games).label("games"))
+        sa.select(
+            model.playerID,
+            model.teamID,
+            model.yearID.label("yearID"),
+            sa.func.sum(games).label("games"),
+        )
         .where(games > 0)
         .group_by(model.playerID, model.teamID, model.yearID)
     )
@@ -27,13 +31,18 @@ def _games_by_team_season(model, games):
 
 def _player_stints():
     appearances = sa.select(
-        Appearance.playerID, Appearance.teamID.label("teamID"),
-        Appearance.yearID, Appearance.G_all, Appearance.G_dh,
+        Appearance.playerID,
+        Appearance.teamID.label("teamID"),
+        Appearance.yearID,
+        Appearance.G_all,
+        Appearance.G_dh,
     ).where(Appearance.G_all > 0)
 
-    stats = _games_by_team_season(Batting, Batting.b_G).union_all(
-        _games_by_team_season(Pitching, Pitching.p_G)
-    ).subquery()
+    stats = (
+        _games_by_team_season(Batting, Batting.b_G)
+        .union_all(_games_by_team_season(Pitching, Pitching.p_G))
+        .subquery()
+    )
     has_appearance = sa.exists().where(
         Appearance.playerID == stats.c.playerID,
         Appearance.teamID == stats.c.teamID,
@@ -42,8 +51,13 @@ def _player_stints():
     )
     # Batting and pitching can count the same games, so use the larger total.
     missing_stints = (
-        sa.select(stats.c.playerID, stats.c.teamID, stats.c.yearID,
-                  sa.func.max(stats.c.games), sa.literal(0))
+        sa.select(
+            stats.c.playerID,
+            stats.c.teamID,
+            stats.c.yearID,
+            sa.func.max(stats.c.games),
+            sa.literal(0),
+        )
         .where(~has_appearance)
         .group_by(stats.c.playerID, stats.c.teamID, stats.c.yearID)
     )
@@ -55,8 +69,15 @@ PLAYER_STINTS = _player_stints()
 
 def draw_franchise_member(franchise_id):
     players = (
-        sa.select(PLAYER_STINTS.c.playerID.label("person_id"), sa.literal("Player").label("role"))
-        .join(Team, (Team.teamID == PLAYER_STINTS.c.teamID) & (Team.yearID == PLAYER_STINTS.c.yearID))
+        sa.select(
+            PLAYER_STINTS.c.playerID.label("person_id"),
+            sa.literal("Player").label("role"),
+        )
+        .join(
+            Team,
+            (Team.teamID == PLAYER_STINTS.c.teamID)
+            & (Team.yearID == PLAYER_STINTS.c.yearID),
+        )
         .where(Team.franchID == franchise_id)
     )
     managers = (
@@ -82,7 +103,8 @@ def build_player_report(player_id, franchise_id):
         .select_from(PLAYER_STINTS)
         .join(
             Team,
-            (Team.teamID == PLAYER_STINTS.c.teamID) & (Team.yearID == PLAYER_STINTS.c.yearID),
+            (Team.teamID == PLAYER_STINTS.c.teamID)
+            & (Team.yearID == PLAYER_STINTS.c.yearID),
         )
         .where(
             PLAYER_STINTS.c.playerID == player_id,
@@ -96,7 +118,10 @@ def build_player_report(player_id, franchise_id):
     positions = list(
         db.session.scalars(
             sa.select(Fielding.position)
-            .join(Team, (Team.teamID == Fielding.teamID) & (Team.yearID == Fielding.yearID))
+            .join(
+                Team,
+                (Team.teamID == Fielding.teamID) & (Team.yearID == Fielding.yearID),
+            )
             .where(
                 Fielding.playerID == player_id,
                 Fielding.f_G > 0,
