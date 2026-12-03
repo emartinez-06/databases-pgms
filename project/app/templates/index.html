@@ -2,7 +2,7 @@
 
 {% block content %}
 
-<form method="post">
+<form method="post" action="{{ url_for('index') }}">
   {{ form.hidden_tag() }}
   {{ form.franchise.label }}
   {{ form.franchise() }}
@@ -11,12 +11,34 @@
   <button type="submit" name="action" value="cheat">Cheat</button>
   <button type="submit" name="action" value="list">List</button>
   <button type="submit" name="action" value="managers">Managers</button>
-  <button type="submit"name="action" value="history">History</button>
 
   {% for error in form.franchise.errors %}
     <p>{{ error }}</p>
   {% endfor %}
 </form>
+
+<form method="get" action="{{ url_for('index') }}">
+  <button type="submit" name="show" value="history">History</button>
+</form>
+
+{% if show_history %}
+  <h2>Recent franchise selections</h2>
+  <ul>
+    {% for franchise in recent_franchises %}
+      <li>
+        <form method="post" action="{{ url_for('index') }}">
+          {{ form.hidden_tag() }}
+          <input type="hidden" name="franchise" value="{{ franchise.franchID }}">
+          <button type="submit" name="action" value="history_select">
+            {{ franchise.franchName }}
+          </button>
+        </form>
+      </li>
+    {% else %}
+      <li>You haven’t selected any franchises yet.</li>
+    {% endfor %}
+  </ul>
+{% endif %}
 
 {% if cheat_franchise_name %}
 <h2>All-Star players for {{ cheat_franchise_name }}</h2>

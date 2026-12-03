@@ -43,20 +43,36 @@ def index():
     )
     form.franchise.choices = [(franchise_id, name) for franchise_id, name in franchises]
 
-    if request.method == "GET":
+    if request.method in ("GET", "HEAD"):
         recent_franchises = db.session.execute(
             sa.select(Franchise.franchID, Franchise.franchName)
             .join(
-                FranchiseSelection
+                FranchiseSelection,
                 FranchiseSelection.franchise_id == Franchise.franchID,
             )
             .where(FranchiseSelection.user_id == current_user.id)
             .order_by(FranchiseSelection.id.desc())
             .limit(5)
         ).all()
+        if recent_franchises:
+            form.franchise.data = recent_franchises[0].franchID
+
+        return render_template(
+            "index.html",
+            title="Home Page",
+            form=form,
+            show_history=request.args.get("show") == "history",
+            recent_franchises=recent_franchises,
+        )
 
     if form.validate_on_submit():
         franchise_id = form.franchise.data
+        selection = FranchiseSelection(
+            user_id=current_user.id,
+            franchise_id=franchise_id,
+        )
+        db.session.add(selection)
+        db.session.commit()
 
         action = request.form.get("action")
         if action == "cheat":
@@ -86,14 +102,15 @@ def index():
                 managers_franchise_id=franchise_id,
                 managers=list_franchise_managers_without_playing_careers(franchise_id),
             )
-        selection = FranchiseSelection(
-            user_id=current_user.id,
-            franchise_id=franchise_id,
-        )
-        db.session.add(selection)
-        db.session.commit()
+        if action == "history_select":
+            players = list_random_franchise_players(franchise_id, limit=1)
+            if not players:
+                flash("No players were found for that franchise.")
+                return render_template("index.html", title="Home Page", form=form)
+            candidate = players[0].playerID, "Player"
+        else:
+            candidate = draw_franchise_member(franchise_id)
 
-        candidate = draw_franchise_member(franchise_id)
         if candidate is None:
             flash("No players or managers were found for that franchise.")
             return render_template("index.html", title="Home Page", form=form)

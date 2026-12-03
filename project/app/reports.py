@@ -108,7 +108,7 @@ def list_franchise_all_stars(franchise_id):
     return db.session.scalars(statement).all()
 
 
-def list_random_franchise_players(franchise_id):
+def list_random_franchise_players(franchise_id, limit=20):
     player_ids = (
         sa.select(PLAYER_STINTS.c.playerID)
         .join(
@@ -124,7 +124,7 @@ def list_random_franchise_players(franchise_id):
         sa.select(Person)
         .join(player_ids, player_ids.c.playerID == Person.playerID)
         .order_by(sa.func.rand())
-        .limit(20)
+        .limit(limit)
     )
     return db.session.scalars(statement).all()
 
