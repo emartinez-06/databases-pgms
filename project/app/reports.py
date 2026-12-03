@@ -95,8 +95,10 @@ def draw_franchise_member(franchise_id):
 def list_franchise_all_stars(franchise_id):
     statement = sa.select(Person).join(
         AllStarAppearance, AllStarAppearance.playerID == Person.playerID
-    ).join(Team, Team.teamID == AllStarAppearance.teamID) & (
-        Team.yearID == AllStarAppearance.yearID,
+    ).join(
+        Team,
+        (Team.teamID == AllStarAppearance.teamID)
+        & (Team.yearID == AllStarAppearance.yearID),
     ).where(
         Team.franchID == franchise_id, AllStarAppearance.GP > 0
     ).distinct().order_by(

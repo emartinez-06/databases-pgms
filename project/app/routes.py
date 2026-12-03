@@ -1,11 +1,16 @@
 from . import app, db
-from flask import render_template, flash, redirect, url_for, request
+from flask import abort, render_template, flash, redirect, url_for, request
 import sqlalchemy as sa
 from sqlalchemy import text
 from .forms import FranchiseForm, LoginForm, RegistrationForm
 from flask_login import current_user, login_user, login_required, logout_user
 from .models import Franchise, FranchiseSelection, User
-from .reports import build_manager_report, build_player_report, draw_franchise_member
+from .reports import (
+    build_manager_report,
+    build_player_report,
+    draw_franchise_member,
+    list_franchise_all_stars,
+)
 from urllib.parse import urlsplit
 
 
@@ -47,7 +52,7 @@ def index():
                 form=form,
                 cheat_franchise_name=dict(form.franchise.choices)[franchise_id],
                 cheat_franchise_id=franchise_id,
-                cheat_players=list_francgise_all_stars(franchise_id),
+                cheat_players=list_franchise_all_stars(franchise_id),
             )
         selection = FranchiseSelection(
             user_id=current_user.id,
@@ -85,13 +90,13 @@ def player_report(franchise_id, player_id):
     if report is None:
         abort(404)
 
-        return render_template(
-            "player_report.html",
-            title"Player Report",
-            franchise_name=franchise.franchName,
-            report_type="Player",
-            report=report,
-        )
+    return render_template(
+        "player_report.html",
+        title="Player Report",
+        franchise_name=franchise.franchName,
+        report_type="Player",
+        report=report,
+    )
 
 @app.route("/login", methods=["GET", "POST"])
 def login():

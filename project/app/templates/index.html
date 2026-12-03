@@ -8,7 +8,7 @@
   {{ form.franchise() }}
   {{ form.submit() }}
 
-  <button type="submit"name="action" value="cheat">Cheat</button>
+  <button type="submit" name="action" value="cheat">Cheat</button>
   <button type="submit"name="action" value="list">List</button>
   <button type="submit"name="action" value="managers">Managers</button>
   <button type="submit"name="action" value="history">History</button>
@@ -19,12 +19,12 @@
 </form>
 
 {% if cheat_franchise_name %}
-<h2>All-Start players for {{ cheat_franchise_name }}</h2>
+<h2>All-Star players for {{ cheat_franchise_name }}</h2>
 <ul>
   {% for player in cheat_players %}
   <li>
-    <a href="{{ url_for("player_report", franchise_id=cheat_franchise_id, player_ud=player.playerID) }}">
-      {{ ((player.nameFirst) ~ ' ' ~ (player.nameLast)) | trim or player.playerID }}
+    <a href="{{ url_for('player_report', franchise_id=cheat_franchise_id, player_id=player.playerID) }}">
+      {{ ((player.nameFirst or '') ~ ' ' ~ (player.nameLast or '')) | trim or player.playerID }}
     </a>
   </li>
   {% else %}
