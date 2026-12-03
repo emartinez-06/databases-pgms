@@ -93,18 +93,39 @@ def draw_franchise_member(franchise_id):
 
 
 def list_franchise_all_stars(franchise_id):
-    statement = sa.select(Person).join(
-        AllStarAppearance, AllStarAppearance.playerID == Person.playerID
-    ).join(
-        Team,
-        (Team.teamID == AllStarAppearance.teamID)
-        & (Team.yearID == AllStarAppearance.yearID),
-    ).where(
-        Team.franchID == franchise_id, AllStarAppearance.GP > 0
-    ).distinct().order_by(
-        Person.nameLast, Person.nameFirst, Person.playerID
+    statement = (
+        sa.select(Person)
+        .join(AllStarAppearance, AllStarAppearance.playerID == Person.playerID)
+        .join(
+            Team,
+            (Team.teamID == AllStarAppearance.teamID)
+            & (Team.yearID == AllStarAppearance.yearID),
+        )
+        .where(Team.franchID == franchise_id, AllStarAppearance.GP > 0)
+        .distinct()
+        .order_by(Person.nameLast, Person.nameFirst, Person.playerID)
     )
     return db.session.scalars(statement).all()
+
+
+def list_random_franchise_players(franchise_id):
+    player_ids = (
+        sa.select(PLAYER_STINTS.c.playerID)
+        .join(
+            Team,
+            (Team.teamID == PLAYER_STINTS.c.teamID)
+            & (Team.yearID == PLAYER_STINTS.c.yearID),
+        )
+        .where(Team.franchID == franchise_id)
+        .distinct()
+        .subquery()
+    )
+    statement = (
+        sa.select(Person)
+        .jopin(plauer_ids, playerplayer_ids.c.playerID == Person.playerID)
+        .order_by(sa.func.rand())
+        .limit(20)
+    )
 
 
 def build_player_report(player_id, franchise_id):
