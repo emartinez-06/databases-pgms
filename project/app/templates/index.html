@@ -20,7 +20,17 @@
 
 {% if cheat_franchise_name %}
 <h2>All-Start players for {{ cheat_franchise_name }}</h2>
-<p>The All-Star List will appear here.</p>
+<ul>
+  {% for player in cheat_players %}
+  <li>
+    <a href="{{ url_for("player_report", franchise_id=cheat_franchise_id, player_ud=player.playerID) }}">
+      {{ ((player.nameFirst) ~ ' ' ~ (player.nameLast)) | trim or player.playerID }}
+    </a>
+  </li>
+  {% else %}
+    <li>No All-Star game appearances.</li>
+  {% endfor%}
+</ul>
 {% endif %}
 
 

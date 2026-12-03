@@ -40,15 +40,15 @@ def index():
         franchise_id = form.franchise.data
 
         action = request.form.get("action")
-        button_labels = {
-            "cheat": "Cheat",
-            "list": "List",
-            "managers": "Managers",
-            "history": "History",
-        }
-        if action in button_labels:
-            flash(f"{button_labels[action]} clicked.")
-            return render_template("index.html", title="Home Page", form=form)
+        if action == "cheat":
+            return render_template(
+                "index.html",
+                title="Home Page",
+                form=form,
+                cheat_franchise_name=dict(form.franchise.choices)[franchise_id],
+                cheat_franchise_id=franchise_id,
+                cheat_players=list_francgise_all_stars(franchise_id),
+            )
         selection = FranchiseSelection(
             user_id=current_user.id,
             franchise_id=franchise_id,
@@ -74,6 +74,24 @@ def index():
 
     return render_template("index.html", title="Home Page", form=form)
 
+@app.get("/franchises/<franchise_id>/players/<player_id>")
+@login_required
+def player_report(franchise_id, player_id):
+    franchise = db.session.get(Franchise, franchise_id)
+    if franchise is None:
+        abort(404)
+
+    report = build_player_report(player_id, franchise_id)
+    if report is None:
+        abort(404)
+
+        return render_template(
+            "player_report.html",
+            title"Player Report",
+            franchise_name=franchise.franchName,
+            report_type="Player",
+            report=report,
+        )
 
 @app.route("/login", methods=["GET", "POST"])
 def login():
