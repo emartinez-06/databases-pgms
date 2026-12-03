@@ -86,11 +86,12 @@ class Fielding(db.Model):
 
 class Team(db.Model):
     __tablename__ = "teams"
-    
+
     teams_ID: so.Mapped[int] = so.mapped_column(primary_key=True)
     teamID: so.Mapped[str] = so.mapped_column()
     yearID: so.Mapped[int] = so.mapped_column()
     franchID: so.Mapped[str] = so.mapped_column()
+
 
 class Person(db.Model):
     __tablename__ = "people"
@@ -134,6 +135,7 @@ class AllStarAppearance(db.Model):
 
     allstarfull_ID: so.Mapped[int] = so.mapped_column(primary_key=True)
     playerID: so.Mapped[str] = so.mapped_column()
+    teamID: so.Mapped[str | None] = so.mapped_column()
     yearID: so.Mapped[int] = so.mapped_column()
     GP: so.Mapped[int | None] = so.mapped_column()
 

@@ -92,6 +92,19 @@ def draw_franchise_member(franchise_id):
     ).first()
 
 
+def list_franchise_all_stars(franchise_id):
+    statement = sa.select(Person).join(
+        AllStarAppearance, AllStarAppearance.playerID == Person.playerID
+    ).join(Team, Team.teamID == AllStarAppearance.teamID) & (
+        Team.yearID == AllStarAppearance.yearID,
+    ).where(
+        Team.franchID == franchise_id, AllStarAppearance.GP > 0
+    ).distinct().order_by(
+        Person.nameLast, Person.nameFirst, Person.playerID
+    )
+    return db.session.scalars(statement).all()
+
+
 def build_player_report(player_id, franchise_id):
     """Return career and franchise statistics for a particular player."""
     statement = (

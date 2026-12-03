@@ -18,6 +18,12 @@
   {% endfor %}
 </form>
 
+{% if cheat_franchise_name %}
+<h2>All-Start players for {{ cheat_franchise_name }}</h2>
+<p>The All-Star List will appear here.</p>
+{% endif %}
+
+
 {% if report_type %}
   {% include "reports.html" %}
 {% endif %}
