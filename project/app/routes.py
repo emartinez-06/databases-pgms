@@ -44,6 +44,7 @@ def index():
     form.franchise.choices = [(franchise_id, name) for franchise_id, name in franchises]
 
     if request.method in ("GET", "HEAD"):
+        # The most recent saved selection supplies the dropdown default.
         recent_franchises = db.session.execute(
             sa.select(Franchise.franchID, Franchise.franchName)
             .join(

@@ -68,6 +68,7 @@ PLAYER_STINTS = _player_stints()
 
 
 def draw_franchise_member(franchise_id):
+    """Draw one eligible person uniformly, then choose a qualifying report type."""
     players = (
         sa.select(
             PLAYER_STINTS.c.playerID.label("person_id"),
@@ -85,14 +86,25 @@ def draw_franchise_member(franchise_id):
         .join(Team, (Team.teamID == Manager.teamID) & (Team.yearID == Manager.yearID))
         .where(Team.franchID == franchise_id, Manager.manager_G > 0)
     )
-    # UNION gives each person one chance per qualifying role, regardless of stints.
+    # Collapse repeat stints, then give each person one row in the draw.
     candidates = players.union(managers).subquery()
+    role = sa.case(
+        (
+            sa.and_(sa.func.count() == 2, sa.func.rand() < 0.5),
+            sa.literal("Player"),
+        ),
+        else_=sa.func.min(candidates.c.role),
+    )
     return db.session.execute(
-        sa.select(candidates).order_by(sa.func.rand()).limit(1)
+        sa.select(candidates.c.person_id, role.label("role"))
+        .group_by(candidates.c.person_id)
+        .order_by(sa.func.rand())
+        .limit(1)
     ).first()
 
 
 def list_franchise_all_stars(franchise_id):
+    """Return players credited with an All-Star appearance for this franchise."""
     statement = (
         sa.select(Person)
         .join(AllStarAppearance, AllStarAppearance.playerID == Person.playerID)
@@ -109,6 +121,7 @@ def list_franchise_all_stars(franchise_id):
 
 
 def list_random_franchise_players(franchise_id, limit=20):
+    """Sample distinct franchise players before building individual reports."""
     player_ids = (
         sa.select(PLAYER_STINTS.c.playerID)
         .join(
