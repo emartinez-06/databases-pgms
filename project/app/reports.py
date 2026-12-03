@@ -126,6 +126,7 @@ def list_random_franchise_players(franchise_id):
         .order_by(sa.func.rand())
         .limit(20)
     )
+    return db.sessoin.scalars(statement).all()
 
 
 def build_player_report(player_id, franchise_id):

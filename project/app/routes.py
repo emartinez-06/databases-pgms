@@ -10,6 +10,7 @@ from .reports import (
     build_player_report,
     draw_franchise_member,
     list_franchise_all_stars,
+    list_random_franchise_players,
 )
 from urllib.parse import urlsplit
 
@@ -54,6 +55,15 @@ def index():
                 cheat_franchise_id=franchise_id,
                 cheat_players=list_franchise_all_stars(franchise_id),
             )
+        if action == "list":
+            return render_template(
+                "index.html",
+                title="Home Page",
+                form=form,
+                cheat_franchise_name=dict(form.franchise.choices)[franchise_id],
+                cheat_franchise_id=franchise_id,
+                cheat_players=list_random_franchise_players(franchise_id),
+            )
         selection = FranchiseSelection(
             user_id=current_user.id,
             franchise_id=franchise_id,
@@ -79,6 +89,7 @@ def index():
 
     return render_template("index.html", title="Home Page", form=form)
 
+
 @app.get("/franchises/<franchise_id>/players/<player_id>")
 @login_required
 def player_report(franchise_id, player_id):
@@ -97,6 +108,7 @@ def player_report(franchise_id, player_id):
         report_type="Player",
         report=report,
     )
+
 
 @app.route("/login", methods=["GET", "POST"])
 def login():
