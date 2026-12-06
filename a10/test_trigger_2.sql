@@ -36,7 +36,7 @@ SELECT 'Earned runs update' AS test,
            WHEN NOT @can_rollback THEN 'SKIPPED: requires InnoDB tables'
            WHEN @er_rows = 1 AND team_ER = @sum_er + 1
                 AND team_IPOuts = @sum_outs
-                AND ABS(team_ERA - 27 * (@sum_er + 1) / NULLIF(@sum_outs, 0)) <= 0.005
+                AND ABS(team_ERA - 27 * (@sum_er + 1) / @sum_outs) <= 0.005
            THEN 'PASS' ELSE 'FAIL'
        END AS result
 FROM teams WHERE teamID = @team AND yearID = 1935;
@@ -53,7 +53,7 @@ SELECT 'Outs update' AS test,
            WHEN NOT @can_rollback THEN 'SKIPPED: requires InnoDB tables'
            WHEN @outs_rows = 1 AND team_ER = @sum_er + 1
                 AND team_IPOuts = @sum_outs + 1
-                AND ABS(team_ERA - 27 * (@sum_er + 1) / NULLIF(@sum_outs + 1, 0)) <= 0.005
+                AND ABS(team_ERA - 27 * (@sum_er + 1) / (@sum_outs + 1)) <= 0.005
            THEN 'PASS' ELSE 'FAIL'
        END AS result
 FROM teams WHERE teamID = @team AND yearID = 1935;
@@ -63,9 +63,9 @@ ROLLBACK;
 SELECT 'Rollback' AS test,
        CASE
            WHEN NOT @can_rollback THEN 'SKIPPED: requires InnoDB tables'
-           WHEN p.p_ER <=> @pitcher_er AND p.p_IPOuts <=> @pitcher_outs
-                AND t.team_ER <=> @team_er AND t.team_IPOuts <=> @team_outs
-                AND t.team_ERA <=> @team_era
+           WHEN p.p_ER = @pitcher_er AND p.p_IPOuts = @pitcher_outs
+                AND t.team_ER = @team_er AND t.team_IPOuts = @team_outs
+                AND t.team_ERA = @team_era
            THEN 'PASS' ELSE 'FAIL'
        END AS result
 FROM pitching AS p
