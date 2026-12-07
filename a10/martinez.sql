@@ -119,3 +119,115 @@ SELECT * FROM leagues WHERE lgID = 'NL';
 SELECT * FROM divisions WHERE lgID = 'NL' AND divID = 'X';
 
 ROLLBACK;
+
+-- 4. Write a trigger to maintain correct relationships between the fielding, pitching,
+--  batting and people tables after inserts to the fielding table. In particular:
+--    a. Anyone in the fielding table must be in the people table
+--    b. Anyone in the fielding table should be in the batting table for the same team and year.
+--    c. The total number of f_G for the player should be b_G in the batting table.
+--       Note! This is not accurate, but is the condition for this problem.
+--    d. If a player in the fielding table has position P, then they should be in the pitching
+--       table for the same team and year and p_G should equal f_G.
+--   For testing purposes, this query will need two insert statements and multiple queries 
+--    to show it works. This problem counts double.
+
+-- Before
+SELECT playerID FROM people WHERE playerID = 'testq4';
+
+SELECT position, f_G FROM fielding
+WHERE playerID = 'testq4' AND teamID = 'SLN' AND yearID = 1935;
+
+SELECT b_G FROM batting
+WHERE playerID = 'testq4' AND teamID = 'SLN' AND yearID = 1935;
+
+SELECT p_G FROM pitching
+WHERE playerID = 'testq4' AND teamID = 'SLN' AND yearID = 1935;
+
+-- Trigger
+DELIMITER //
+CREATE OR REPLACE TRIGGER relationships
+AFTER INSERT on fielding
+FOR EACH ROW
+  BEGIN
+    -- a.
+    IF NOT EXISTS (
+      SELECT 1
+      FROM people as p
+      WHERE p.playerID = NEW.playerID
+      ) THEN
+      INSERT INTO people(playerID) VALUES(NEW.playerID);
+    END IF;
+
+    -- b.
+    IF NOT EXISTS (
+      SELECT 1
+      FROM batting as b
+      WHERE b.playerID=NEW.playerID AND
+            b.teamID=NEW.teamID     AND
+            b.yearID=NEW.yearID
+      ) THEN
+      INSERT INTO batting(playerID, teamID, yearID, stint)
+      VALUES(NEW.playerID, NEW.teamID, NEW.yearID, NEW.stint);
+    END IF;
+
+    -- c.
+      UPDATE batting SET b_G = (
+        SELECT SUM(f.f_G)
+        FROM fielding as f
+        WHERE f.playerID = NEW.playerID AND
+              f.teamID = NEW.teamID     AND
+              f.yearID = NEW.yearID
+      )
+      WHERE playerID = NEW.playerID AND
+            teamID = NEW.teamID     AND
+            yearID = NEW.yearID;
+    -- d.
+      IF NEW.position='P' THEN
+        IF NOT EXISTS (
+          SELECT 1
+          FROM pitching as p
+          WHERE p.playerID=NEW.playerID AND
+                p.teamID = NEW.teamID   AND
+                p.yearID = NEW.yearID
+           ) THEN
+          INSERT INTO pitching(playerID, teamID, yearID, stint, p_G)
+          VALUES (NEW.playerID, NEW.teamID, NEW.yearID, NEW.stint, NEW.f_G);
+        ELSE
+          UPDATE pitching
+          SET p_G = NEW.f_G
+          WHERE playerID=NEW.playerID AND
+                teamID = NEW.teamID   AND
+                yearID = NEW.yearID;
+        END IF;
+    END IF;
+  END
+//
+DELIMITER ;
+
+-- Modification
+START TRANSACTION;
+
+INSERT INTO fielding (playerID, teamID, yearID, stint, position, f_G)
+VALUES ('testq4', 'SLN', 1935, 1, 'SS', 10);
+
+INSERT INTO fielding (playerID, teamID, yearID, stint, position, f_G)
+VALUES ('testq4', 'SLN', 1935, 1, 'P', 5);
+
+-- After
+SELECT playerID FROM people WHERE playerID = 'testq4';
+
+SELECT position, f_G FROM fielding
+WHERE playerID = 'testq4' AND teamID = 'SLN' AND yearID = 1935;
+
+SELECT b_G FROM batting
+WHERE playerID = 'testq4' AND teamID = 'SLN' AND yearID = 1935;
+
+SELECT p_G FROM pitching
+WHERE playerID = 'testq4' AND teamID = 'SLN' AND yearID = 1935;
+
+ROLLBACK;
+
+
+
+
+
