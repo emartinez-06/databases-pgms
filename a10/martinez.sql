@@ -25,7 +25,7 @@ DELIMITER ;
 
 -- Modification
 START TRANSACTION;
-DELETE FROM batting WHERE playerID='ruthba01' AND yearID=1935;
+DELETE FROM batting WHERE playerID='deandi01' AND yearID=1935;
 
 -- After
 SELECT playerID, yearID, stint FROM batting WHERE playerID='deandi01' AND yearID=1935;
@@ -86,23 +86,30 @@ ROLLBACK;
 --  NOTE! The divisions table and the leagues table do not allow any attribute to be NULL.
 
 -- Before
-SELECT * FROM leagues WHERE lgID = 'NL';
-SELECT * FROM divisions WHERE lgID = 'NL' AND divID = 'X';
+SELECT * FROM leagues WHERE lgID = 'QZ';
+SELECT * FROM divisions WHERE lgID = 'QZ' AND divID = 'X';
 
 -- Trigger
 DELIMITER //
 CREATE OR REPLACE TRIGGER update_div_lg
-AFTER INSERT ON teams
+BEFORE INSERT ON teams
 FOR EACH ROW
   BEGIN
-    IF NEW.divID IS NOT NULL AND NEW.lgID IS NOT NULL AND EXISTS (
-      SELECT * FROM leagues AS l WHERE l.lgID=NEW.lgID
-      ) 
-      AND NOT EXISTS (
-        SELECT * FROM divisions AS d WHERE d.lgID=NEW.lgID AND d.divID = NEW.divID
+    IF NEW.divID IS NOT NULL AND NEW.lgID IS NOT NULL THEN
+      IF NOT EXISTS (
+        SELECT 1 FROM leagues AS l WHERE l.lgID = NEW.lgID
       ) THEN
-        INSERT INTO divisions(divID, lgID, divisions_name,divisions_active1)
+        INSERT INTO leagues (lgID, league_name, league_active)
+        VALUES (NEW.lgID, 'New league', 1);
+      END IF;
+
+      IF NOT EXISTS (
+        SELECT 1 FROM divisions AS d
+        WHERE d.lgID = NEW.lgID AND d.divID = NEW.divID
+      ) THEN
+        INSERT INTO divisions(divID, lgID, divisions_name, divisions_active)
         VALUES (NEW.divID, NEW.lgID, 'New division', 1);
+      END IF;
     END IF;
   END
 //
@@ -112,11 +119,11 @@ DELIMITER ;
 START TRANSACTION;
 
 INSERT INTO teams (teamID, yearID, lgID, divID)
-VALUES ('ZZZ', 1935, 'NL', 'X');
+VALUES ('ZZZ', 1935, 'QZ', 'X');
 
 -- After
-SELECT * FROM leagues WHERE lgID = 'NL';
-SELECT * FROM divisions WHERE lgID = 'NL' AND divID = 'X';
+SELECT * FROM leagues WHERE lgID = 'QZ';
+SELECT * FROM divisions WHERE lgID = 'QZ' AND divID = 'X';
 
 ROLLBACK;
 
@@ -166,8 +173,8 @@ FOR EACH ROW
             b.teamID=NEW.teamID     AND
             b.yearID=NEW.yearID
       ) THEN
-      INSERT INTO batting(playerID, teamID, yearID, stint)
-      VALUES(NEW.playerID, NEW.teamID, NEW.yearID, NEW.stint);
+      INSERT INTO batting(playerID, teamID, yearID, stint, b_G)
+      VALUES(NEW.playerID, NEW.teamID, NEW.yearID, NEW.stint, NEW.f_G);
     END IF;
 
     -- c.
